@@ -1,0 +1,248 @@
+loadstring(game:HttpGet("https://raw.githubusercontent.com/daucobonhi/Ui-Redz-V2/refs/heads/main/UiREDzV2.lua"))()
+
+local Window = MakeWindow({
+    Hub = {
+        Title = "💀 KIÊN HUB – HACKER UI",
+        Animation = "█▓▒░ MATRIX SYSTEM BOOTING... ░▒▓█",
+        Color = Color3.fromRGB(0, 255, 70),  -- Màu xanh hacker
+    },
+    Key = {
+        KeySystem = true,
+        Title = "🔐 ACCESS TERMINAL",
+        Description = "Nhập key để truy cập hệ thống",
+        KeyLink = "",
+        Keys = {"12345"}, -- key đã đổi thành 12345
+        Notifi = {
+            Notifications = true,
+            CorrectKey = "ACCESS GRANTED ✔",
+            Incorrectkey = "ACCESS DENIED ❌",
+            CopyKeyLink = "LINK COPIED",
+        }
+    }
+})
+
+-- 🔳 Minimize button kiểu hacker
+MinimizeButton({
+    Image = "http://www.roblox.com/asset/?id=88674416341868",
+    Size = {8500, 8500},
+    Color = Color3.fromRGB(5, 20, 5),
+    Corner = false,
+    Stroke = true,
+    StrokeColor = Color3.fromRGB(0, 255, 40)
+})
+
+-------------------------------
+-- 🟩 TAB HOME
+-------------------------------
+local Home = MakeTab({
+    Name = "🟩 SYSTEM CONSOLE"
+})
+
+AddButton(Home, {
+    Name = "▶ RUN SYSTEM CHECK",
+    Corner = false,
+    Callback = function()
+        Notifi("✔ SYSTEM ONLINE – READY FOR EXECUTION", 5)
+    end
+})
+
+-------------------------------
+-- 💻 SCRIPT LẺ
+-------------------------------
+local Scripts = MakeTab({
+    Name = "💻 TOOLS MODULE"
+})
+
+-- Fly Module
+AddButton(Scripts, {
+    Name = "🟢 ENABLE FLY MODULE",
+    Corner = false,
+    Callback = function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/XNEOFF/FlyGuiV3/main/FlyGuiV3.txt"))()
+    end
+})
+
+-- Speed Boost
+AddButton(Scripts, {
+    Name = "⚡ SPEED BOOST ENGINE",
+    Corner = false,
+    Callback = function()
+        loadstring(game:HttpGet("https://pastebin.com/raw/SPQT6v5J"))()
+    end
+})
+
+-- Infinite Yield
+AddButton(Scripts, {
+    Name = "📟 TERMINAL COMMAND (Infinite Yield)",
+    Corner = false,
+    Callback = function()
+        loadstring(game:HttpGet("https://obj.wearedevs.net/2/scripts/Infinite%20Yield.lua"))()
+    end
+})
+
+-- Fun Payload
+AddButton(Scripts, {
+    Name = "🤣 FUN PAYLOAD",
+    Corner = false,
+    Callback = function()
+        loadstring(game:HttpGet("https://pastefy.app/zR85Ybcp/raw"))()
+    end
+})
+
+-------------------------------
+-- 🛡 AUTO BLOCK (SAFE)
+-------------------------------
+local function AutoBlockSystem()
+    local player = game.Players.LocalPlayer
+    local character = player.Character or player.CharacterAdded:Wait()
+    local humanoid = character:WaitForChild("Humanoid")
+    local hrp = character:WaitForChild("HumanoidRootPart")
+    local blocking = false
+    local blockDistance = 10
+
+    game:GetService("RunService").Heartbeat:Connect(function()
+        if not character or not hrp then return end
+
+        local nearest = nil
+        local dist = 999
+
+        for _, enemy in pairs(workspace.Enemies:GetChildren()) do
+            if enemy:FindFirstChild("HumanoidRootPart") then
+                local d = (enemy.HumanoidRootPart.Position - hrp.Position).Magnitude
+                if d < dist then
+                    dist = d
+                    nearest = enemy
+                end
+            end
+        end
+
+        if nearest and dist < blockDistance then
+            if not blocking then
+                blocking = true
+                humanoid.WalkSpeed = 6
+                Notifi("🛡 Auto Block Activated", 3)
+            end
+        else
+            if blocking then
+                blocking = false
+                humanoid.WalkSpeed = 16
+            end
+        end
+    end)
+end
+
+AddButton(Scripts, {
+    Name = "🛡 AUTO BLOCK",
+    Corner = false,
+    Callback = function()
+        AutoBlockSystem()
+    end
+})
+
+-------------------------------
+-- ⚔️ AUTO COMBAT (PUNCH + BLOCK)
+-------------------------------
+local AutoCombatEnabled = false
+local function AutoCombatSystem()
+    AutoCombatEnabled = not AutoCombatEnabled
+    if AutoCombatEnabled then
+        Notifi("⚔️ Auto Combat ON", 3)
+    else
+        Notifi("⚔️ Auto Combat OFF", 3)
+    end
+
+    task.spawn(function()
+        while AutoCombatEnabled do
+            local player = game.Players.LocalPlayer
+            local char = player.Character or player.CharacterAdded:Wait()
+            local humanoid = char:WaitForChild("Humanoid")
+            local hrp = char:WaitForChild("HumanoidRootPart")
+
+            local nearestEnemy = nil
+            local minDist = math.huge
+
+            for _, enemy in pairs(workspace.Enemies:GetChildren()) do
+                if enemy:FindFirstChild("HumanoidRootPart") then
+                    local dist = (enemy.HumanoidRootPart.Position - hrp.Position).Magnitude
+                    if dist < minDist then
+                        minDist = dist
+                        nearestEnemy = enemy
+                    end
+                end
+            end
+
+            if nearestEnemy then
+                local dist = (nearestEnemy.HumanoidRootPart.Position - hrp.Position).Magnitude
+
+                -- Auto Block
+                if dist < 10 then
+                    humanoid.WalkSpeed = 6
+                else
+                    humanoid.WalkSpeed = 16
+                end
+
+                -- Auto Punch
+                if dist < 10 then
+                    -- Thay bằng RemoteEvent đánh của game bạn
+                    game.ReplicatedStorage.Remotes.Punch:FireServer()
+                end
+            end
+
+            task.wait(0.25)
+        end
+    end)
+end
+
+AddButton(Scripts, {
+    Name = "⚔️ AUTO COMBAT (Punch + Block)",
+    Corner = false,
+    Callback = function()
+        AutoCombatSystem()
+    end
+})
+
+-------------------------------
+-- 🔥 FORSAKEN (HACKER DROPDOWN)
+-------------------------------
+local Forsaken = MakeTab({
+    Name = "🔥 EXPLOIT MODULES"
+})
+
+AddDropdown(Forsaken, {
+    Name = "📁 SELECT EXPLOIT PAYLOAD",
+    Corner = false,
+    List = {"Forsaken 1", "Forsaken 2", "Forsaken 3", "Forsaken 4", "Aimbot S1"},
+    Callback = function(v)
+        local links = {
+            ["Forsaken 1"] = "https://raw.githubusercontent.com/zxcursedsocute/Forsaken-Script/refs/heads/main/lua",
+            ["Forsaken 2"] = "https://raw.githubusercontent.com/PlutomasterAccount/Funny-Hub-V2-Forsaken/refs/heads/main/Funny%20Hub%20V2%20Forsaken.lua",
+            ["Forsaken 3"] = "https://raw.githubusercontent.com/34f3f/forsaken.github.io/refs/heads/main/ringtabublik.lua",
+            ["Forsaken 4"] = "https://raw.githubusercontent.com/Snowt69/SNT-HUB/refs/heads/main/Forsaken",
+            ["Aimbot S1"]  = "https://raw.githubusercontent.com/Joshingtonn123/JoshScript/refs/heads/main/SyrexhubSniperOrDie",
+        }
+        loadstring(game:HttpGet(links[v]))()
+    end
+})
+
+-------------------------------
+-- 🚀 HUB KHÁC
+-------------------------------
+local OtherHub = MakeTab({
+    Name = "🚀 EXTERNAL MODULES"
+})
+
+AddButton(OtherHub, {
+    Name = "🔴 REDZ SYSTEM",
+    Corner = false,
+    Callback = function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/huy384/redzHub/refs/heads/main/redzHub.lua"))()
+    end
+})
+
+AddButton(OtherHub, {
+    Name = "⚡ SPEED HUB",
+    Corner = false,
+    Callback = function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/AhmadV99/Speed-Hub-X/main/Speed%20Hub%20X.lua"))()
+    end
+})
